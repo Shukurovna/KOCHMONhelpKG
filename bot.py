@@ -26,9 +26,11 @@ from telegram.ext import (
 
 import os
 
-BOT_TOKEN = "МОЙ_ТОКЕН"
-ADMIN_USER_ID = 123456789
 
+BOT_TOKEN = os.getenv("BOT_TOKEN")
+print("TOKEN:", BOT_TOKEN)
+
+ADMIN_USER_ID = int(os.getenv("ADMIN_USER_ID", "0"))
 TZ = ZoneInfo("Europe/Moscow")
 
 WORK_DOW = {0,1,2,3,4,5}
