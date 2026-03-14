@@ -26,8 +26,8 @@ from telegram.ext import (
 
 import os
 
-BOT_TOKEN = os.getenv("BOT_TOKEN")
-ADMIN_USER_ID = int(os.getenv("ADMIN_USER_ID"))
+BOT_TOKEN = "МОЙ_ТОКЕН"
+ADMIN_USER_ID = 123456789
 
 TZ = ZoneInfo("Europe/Moscow")
 
@@ -330,36 +330,33 @@ async def enter_phone(update:Update,context:ContextTypes.DEFAULT_TYPE):
     return MENU
 
 
-async def reminder_loop(app):
+async def reminder_job(context: ContextTypes.DEFAULT_TYPE):
 
-    while True:
+    now = datetime.now(TZ)
 
-        now = datetime.now(TZ)
+    con = sqlite3.connect("appointments.db")
+    cur = con.cursor()
 
-        con = sqlite3.connect("appointments.db")
-        cur = con.cursor()
+    cur.execute("SELECT user_id,date,time FROM appointments")
+    rows = cur.fetchall()
 
-        cur.execute("SELECT user_id,date,time FROM appointments")
-        rows = cur.fetchall()
+    for user_id, date, time in rows:
 
-        for user_id,date,time in rows:
+        dt = datetime.fromisoformat(date + "T" + time)
+        diff = dt - now
 
-            dt = datetime.fromisoformat(date+"T"+time)
-            diff = dt - now
+        if timedelta(hours=23, minutes=50) < diff < timedelta(hours=24):
 
-            if timedelta(hours=23,minutes=50) < diff < timedelta(hours=24,minutes=10):
+            try:
+                await context.bot.send_message(
+                    user_id,
+                    f"🔔 Напоминание\n\n"
+                    f"Завтра запись\n📅 {date}\n⏰ {time}"
+                )
+            except:
+                pass
 
-                try:
-                    await app.bot.send_message(
-                        user_id,
-                        f"🔔 Напоминание\n\n"
-                        f"Завтра запись\n📅 {date}\n⏰ {time}"
-                    )
-                except:
-                    pass
-
-        con.close()
-        await asyncio.sleep(600)
+    con.close()
 
 
 def main():
@@ -392,12 +389,266 @@ def main():
 
     app.add_handler(conv)
 
-    app.create_task(reminder_loop(app))
+    app.job_queue.run_repeating(reminder_job, interval=600, first=10)
 
     print("Бот запущен")
 
     app.run_polling()
 
-
 if __name__ == "__main__":
     main()
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
